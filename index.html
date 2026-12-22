@@ -1,0 +1,3138 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Beziehungsbaum">
+  <meta name="theme-color" content="#FAF8F4">
+  <title>Unser Beziehungsbaum</title>
+  <style>
+    :root {
+      --bg: #FAF8F4;
+      --surface: #FFFFFF;
+      --surface-soft: #F5F1E9;
+      --border: #E8E2D7;
+      --border-strong: #D8CFC0;
+      --ink: #2A2927;
+      --muted: #6E685F;
+      --muted-light: #968F84;
+      --gold: #C5A059;
+      --gold-dark: #A6823D;
+      --gold-soft: #F7F1E3;
+      --gold-border: #E5D4B0;
+      --sage: #6C7864;
+      --sage-soft: #EEF2EB;
+      --danger: #A64B42;
+      --danger-soft: #FBF0EE;
+      --danger-border: #E8C7C3;
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --shadow-xs: 0 1px 2px rgba(42, 41, 39, 0.04);
+      --shadow-sm: 0 4px 16px rgba(42, 41, 39, 0.05);
+      --shadow-md: 0 12px 32px rgba(42, 41, 39, 0.08);
+      --font-serif: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Palatino, 'Georgia', serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    button, input, textarea, select {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 0;
+    }
+
+    /* Header & Navigation */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(250, 248, 244, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+    }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 1.2rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--surface-soft);
+      padding: 4px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .nav-tab {
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      color: var(--muted);
+      transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 36px;
+    }
+
+    .nav-tab:hover {
+      color: var(--ink);
+    }
+
+    .nav-tab.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .badge-count {
+      background: var(--gold-soft);
+      color: var(--gold-dark);
+      border: 1px solid var(--gold-border);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 999px;
+      line-height: 1.4;
+    }
+
+    /* Main Layout */
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+
+    .serif {
+      font-family: var(--font-serif);
+    }
+
+    h1, h2, h3, h4 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    p {
+      margin: 0;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      min-height: 44px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: all 0.18s ease;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--ink);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover {
+      background: #1C1B1A;
+      transform: translateY(-1px);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #CFA960 0%, #B58E44 100%);
+      color: #FFFFFF;
+      box-shadow: 0 2px 10px rgba(181, 142, 68, 0.25);
+    }
+
+    .btn-gold:hover {
+      filter: brightness(1.03);
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border-strong);
+    }
+
+    .btn-outline:hover {
+      background: var(--surface-soft);
+      border-color: var(--muted-light);
+    }
+
+    .btn-soft {
+      background: var(--gold-soft);
+      color: var(--gold-dark);
+      border: 1px solid var(--gold-border);
+    }
+
+    .btn-soft:hover {
+      background: #F1E6CE;
+    }
+
+    .btn-danger-outline {
+      background: var(--surface);
+      color: var(--danger);
+      border: 1px solid var(--danger-border);
+    }
+
+    .btn-danger-outline:hover {
+      background: var(--danger-soft);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #FFFFFF;
+    }
+
+    .btn-danger:hover {
+      background: #8F3E36;
+    }
+
+    .btn-sm {
+      padding: 7px 13px;
+      min-height: 36px;
+      font-size: 0.82rem;
+    }
+
+    .btn-ghost {
+      color: var(--muted);
+      padding: 8px 12px;
+      min-height: 40px;
+      border-radius: 10px;
+    }
+
+    .btn-ghost:hover {
+      background: var(--surface-soft);
+      color: var(--ink);
+    }
+
+    /* Hero / Botanical Tree Card */
+    .hero-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px 28px 24px;
+      box-shadow: var(--shadow-sm);
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 24px;
+      align-items: center;
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--gold-dark);
+      background: var(--gold-soft);
+      border: 1px solid var(--gold-border);
+      padding: 4px 11px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+      font-weight: 600;
+    }
+
+    .hero-title {
+      font-size: clamp(1.65rem, 3vw, 2.25rem);
+      line-height: 1.18;
+      letter-spacing: -0.015em;
+      margin-bottom: 10px;
+    }
+
+    .hero-desc {
+      color: var(--muted);
+      font-size: 0.96rem;
+      line-height: 1.6;
+      max-width: 48ch;
+      margin-bottom: 18px;
+    }
+
+    .hero-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-size: 0.86rem;
+      color: var(--ink);
+    }
+
+    .stat-pill strong {
+      color: var(--gold-dark);
+      font-weight: 600;
+    }
+
+    .tree-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 45%, #FBF7EE 0%, #FAF8F4 75%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 12px 10px;
+    }
+
+    .tree-svg {
+      width: 100%;
+      max-width: 310px;
+      height: auto;
+      display: block;
+    }
+
+    .tree-leaf {
+      cursor: pointer;
+      transition: transform 0.25s ease, filter 0.25s ease;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .tree-leaf:hover {
+      filter: drop-shadow(0 2px 6px rgba(197, 160, 89, 0.35));
+      transform: scale(1.08);
+    }
+
+    .tree-leaf-path {
+      transition: fill 0.45s ease, stroke 0.35s ease;
+    }
+
+    .tree-caption {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 4px;
+      text-align: center;
+    }
+
+    /* Welcome Name Setup Strip */
+    .welcome-strip {
+      background: var(--gold-soft);
+      border: 1px solid var(--gold-border);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      margin-bottom: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .welcome-strip-text {
+      font-size: 0.9rem;
+      color: var(--ink);
+    }
+
+    .welcome-strip-text strong {
+      font-family: var(--font-serif);
+      font-size: 1rem;
+    }
+
+    .inline-names {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .input-sm {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 0.88rem;
+      min-height: 38px;
+      width: 130px;
+    }
+
+    .input-sm:focus, .input:focus, .textarea:focus {
+      outline: none;
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(197, 160, 89, 0.16);
+    }
+
+    /* Active Date Topic Spotlight */
+    .active-banner {
+      background: var(--surface);
+      border: 1.5px solid var(--gold-border);
+      border-radius: var(--radius-md);
+      padding: 18px 22px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .active-banner-label {
+      font-size: 0.74rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold-dark);
+      margin-bottom: 4px;
+    }
+
+    .active-banner-title {
+      font-family: var(--font-serif);
+      font-size: 1.25rem;
+      margin-bottom: 3px;
+    }
+
+    .active-banner-sub {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    /* Section Header & Filters */
+    .section-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: 1.35rem;
+    }
+
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 18px;
+      scrollbar-width: none;
+    }
+
+    .filter-pills::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-pill {
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      white-space: nowrap;
+      transition: all 0.16s ease;
+      min-height: 36px;
+    }
+
+    .filter-pill:hover {
+      border-color: var(--border-strong);
+      color: var(--ink);
+    }
+
+    .filter-pill.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #FFFFFF;
+    }
+
+    /* Topics Grid */
+    .topics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .topic-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .topic-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-sm);
+      border-color: var(--border-strong);
+    }
+
+    .topic-card.is-completed {
+      border-color: var(--gold-border);
+      background: linear-gradient(180deg, #FFFFFF 0%, #FDFBF6 100%);
+    }
+
+    .topic-card.is-active-date {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 1px var(--gold-border), var(--shadow-xs);
+    }
+
+    .topic-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .cat-tag {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--muted);
+      background: var(--surface-soft);
+      padding: 3px 9px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+
+    .cat-tag.gold {
+      background: var(--gold-soft);
+      color: var(--gold-dark);
+    }
+
+    .topic-num {
+      font-family: var(--font-serif);
+      font-size: 0.85rem;
+      color: var(--muted-light);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .topic-title {
+      font-family: var(--font-serif);
+      font-size: 1.15rem;
+      line-height: 1.28;
+      margin-bottom: 6px;
+    }
+
+    .topic-sub {
+      font-size: 0.86rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .topic-card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .status-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 500;
+    }
+
+    .status-dot.done {
+      color: var(--gold-dark);
+    }
+
+    .card-action-link {
+      color: var(--ink);
+      font-weight: 500;
+      font-size: 0.82rem;
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+
+    .card-action-link:hover {
+      background: var(--surface-soft);
+    }
+
+    /* Topic Detail View */
+    .detail-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 500;
+      margin-bottom: 16px;
+      padding: 6px 10px 6px 4px;
+      border-radius: 10px;
+    }
+
+    .detail-back:hover {
+      color: var(--ink);
+      background: var(--surface-soft);
+    }
+
+    .detail-header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px 26px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .detail-header-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .detail-title {
+      font-size: clamp(1.5rem, 3vw, 2rem);
+      line-height: 1.2;
+      margin-bottom: 8px;
+    }
+
+    .detail-subtitle {
+      color: var(--muted);
+      font-size: 0.96rem;
+      margin-bottom: 16px;
+      max-width: 65ch;
+    }
+
+    .date-impuls {
+      background: var(--gold-soft);
+      border: 1px solid var(--gold-border);
+      border-radius: var(--radius-sm);
+      padding: 13px 16px;
+      font-size: 0.89rem;
+      color: var(--ink);
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      line-height: 1.55;
+    }
+
+    .date-impuls strong {
+      color: var(--gold-dark);
+      font-weight: 600;
+    }
+
+    /* Sub-tabs inside Topic Detail */
+    .subtabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .subtab-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .subtab {
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      min-height: 42px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.16s ease;
+    }
+
+    .subtab.active {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-color: var(--ink);
+    }
+
+    .save-indicator {
+      font-size: 0.8rem;
+      color: var(--sage);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      opacity: 0.9;
+    }
+
+    /* Prep Toolbar */
+    .prep-toolbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .partner-switcher {
+      display: inline-flex;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .partner-pill {
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--muted);
+      min-height: 34px;
+      transition: all 0.15s ease;
+    }
+
+    .partner-pill.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .prep-toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Questions */
+    .question-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .question-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px 22px;
+    }
+
+    .question-card.appreciation {
+      border-color: var(--gold-border);
+      background: linear-gradient(180deg, #FDFBF5 0%, #FFFFFF 100%);
+    }
+
+    .q-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .q-num {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+    }
+
+    .q-num.gold {
+      color: var(--gold-dark);
+    }
+
+    .q-text {
+      font-family: var(--font-serif);
+      font-size: 1.12rem;
+      line-height: 1.42;
+      color: var(--ink);
+      margin-bottom: 12px;
+    }
+
+    .textarea, .input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 0.95rem;
+      line-height: 1.55;
+      color: var(--ink);
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+
+    .textarea {
+      resize: vertical;
+      min-height: 98px;
+    }
+
+    .textarea:focus, .input:focus {
+      background: var(--surface);
+    }
+
+    /* Dinner Reading Mode */
+    .reading-sheet {
+      background: var(--surface);
+      border: 1px solid var(--gold-border);
+      border-radius: var(--radius-lg);
+      padding: 30px 28px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .reading-sheet-intro {
+      text-align: center;
+      padding-bottom: 22px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .reading-sheet-intro h3 {
+      font-size: 1.4rem;
+      margin-bottom: 6px;
+    }
+
+    .reading-sheet-intro p {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .reading-item {
+      padding: 18px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .reading-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .reading-q {
+      font-family: var(--font-serif);
+      font-size: 1.05rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .reading-a {
+      font-size: 1.12rem;
+      line-height: 1.7;
+      color: var(--ink);
+      white-space: pre-wrap;
+    }
+
+    .reading-empty {
+      font-style: italic;
+      color: var(--muted-light);
+      font-size: 0.96rem;
+    }
+
+    .prep-danger-zone {
+      margin-top: 22px;
+      padding: 16px 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .prep-danger-text {
+      font-size: 0.85rem;
+      color: var(--muted);
+      max-width: 56ch;
+    }
+
+    /* Rules & Results Tab */
+    .panel-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 22px 24px;
+      margin-bottom: 18px;
+    }
+
+    .panel-card h3 {
+      font-size: 1.2rem;
+      margin-bottom: 6px;
+    }
+
+    .panel-sub {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .field-row {
+      margin-bottom: 14px;
+    }
+
+    .rule-form {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .rules-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .rule-item {
+      background: var(--surface);
+      border: 1px solid var(--gold-border);
+      border-radius: var(--radius-sm);
+      padding: 16px 18px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .rule-item-title {
+      font-family: var(--font-serif);
+      font-size: 1.08rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+
+    .rule-item-body {
+      font-size: 0.92rem;
+      color: var(--muted);
+      white-space: pre-wrap;
+      line-height: 1.55;
+    }
+
+    .rule-item-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .complete-box {
+      background: linear-gradient(135deg, #FDFBF5 0%, #F7F1E3 100%);
+      border: 1.5px solid var(--gold-border);
+      border-radius: var(--radius-md);
+      padding: 22px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    /* Cards Gallery View ("Unsere Karten") */
+    .cards-header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px 26px;
+      margin-bottom: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 18px;
+    }
+
+    .commitment-card {
+      background: var(--surface);
+      border: 1px solid var(--gold-border);
+      border-radius: var(--radius-md);
+      padding: 22px 22px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      position: relative;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .commitment-card::before {
+      content: "";
+      position: absolute;
+      inset: 7px;
+      border: 1px solid rgba(197, 160, 89, 0.25);
+      border-radius: 10px;
+      pointer-events: none;
+    }
+
+    .commitment-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .commitment-topic {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold-dark);
+      font-weight: 600;
+    }
+
+    .commitment-title {
+      font-family: var(--font-serif);
+      font-size: 1.2rem;
+      line-height: 1.28;
+      margin: 6px 0 8px;
+    }
+
+    .commitment-text {
+      font-size: 0.92rem;
+      color: var(--muted);
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+
+    .commitment-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      color: var(--muted-light);
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .empty-state {
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 40px 24px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .empty-state h3 {
+      font-size: 1.25rem;
+      margin-bottom: 8px;
+    }
+
+    .empty-state p {
+      max-width: 44ch;
+      margin: 0 auto 18px;
+      font-size: 0.92rem;
+    }
+
+    /* Settings & Privacy View */
+    .settings-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    .privacy-assurance {
+      background: var(--sage-soft);
+      border: 1px solid #D4DFCD;
+      border-radius: var(--radius-md);
+      padding: 20px 22px;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+
+    .privacy-assurance h3 {
+      font-size: 1.15rem;
+      margin-bottom: 6px;
+      color: #2E3A28;
+    }
+
+    .privacy-assurance p {
+      font-size: 0.9rem;
+      color: #46543F;
+      line-height: 1.55;
+    }
+
+    .danger-card {
+      background: var(--danger-soft);
+      border: 1px solid var(--danger-border);
+      border-radius: var(--radius-md);
+      padding: 22px 24px;
+    }
+
+    .danger-card h3 {
+      color: var(--danger);
+      margin-bottom: 6px;
+    }
+
+    .danger-card p {
+      color: #6B3934;
+      font-size: 0.9rem;
+      margin-bottom: 16px;
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid var(--border);
+      padding: 18px 20px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      background: var(--bg);
+    }
+
+    .privacy-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 14px;
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(42, 41, 39, 0.45);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      max-width: 540px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 24px 26px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 1.35rem;
+    }
+
+    .modal-body {
+      font-size: 0.94rem;
+      color: var(--muted);
+      margin-bottom: 20px;
+      line-height: 1.55;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .custom-q-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+      align-items: center;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--ink);
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      box-shadow: var(--shadow-md);
+      z-index: 120;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Print Sheet (Hidden on screen) */
+    #print-sheet {
+      display: none;
+    }
+
+    /* Responsive */
+    @media (max-width: 760px) {
+      .hero-card {
+        grid-template-columns: 1fr;
+        padding: 20px;
+      }
+
+      .tree-stage {
+        order: -1;
+      }
+
+      .topbar-inner {
+        padding: 10px 14px;
+      }
+
+      main {
+        padding: 16px 14px 56px;
+      }
+
+      .nav-tabs {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .nav-tab {
+        flex: 1;
+        justify-content: center;
+        padding: 7px 8px;
+        font-size: 0.8rem;
+      }
+
+      .detail-header, .panel-card, .reading-sheet, .cards-header {
+        padding: 18px;
+      }
+    }
+
+    /* Bespoke Print Stylesheet */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 14mm;
+      }
+
+      html, body {
+        background: #FFFFFF !important;
+        color: #1F1E1C !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .topbar, main, .site-footer, .modal-backdrop, .toast {
+        display: none !important;
+      }
+
+      #print-sheet {
+        display: block !important;
+        background: #FFFFFF !important;
+        width: 100%;
+      }
+
+      .print-header {
+        text-align: center;
+        padding-bottom: 14px;
+        margin-bottom: 18px;
+        border-bottom: 1px solid #D9C9A8;
+      }
+
+      .print-header h1 {
+        font-family: var(--font-serif);
+        font-size: 20pt;
+        margin: 0 0 4px;
+        color: #1F1E1C;
+      }
+
+      .print-header p {
+        font-size: 9.5pt;
+        color: #6E685F;
+        margin: 0;
+      }
+
+      .print-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12mm 10mm;
+      }
+
+      .print-card {
+        border: 1px solid #C5A059;
+        border-radius: 6px;
+        padding: 14px 16px 12px;
+        background: #FFFFFF !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+        position: relative;
+        min-height: 44mm;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      .print-card-inner {
+        border: 0.5px solid #E5D4B0;
+        position: absolute;
+        inset: 4px;
+        border-radius: 4px;
+        pointer-events: none;
+      }
+
+      .print-card-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        margin-bottom: 6px;
+      }
+
+      .print-card-topic {
+        font-size: 7.5pt;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: #9A7736;
+        font-weight: 600;
+      }
+
+      .print-card-title {
+        font-family: var(--font-serif);
+        font-size: 12.5pt;
+        font-weight: 600;
+        color: #1F1E1C;
+        margin: 0 0 6px;
+        line-height: 1.25;
+      }
+
+      .print-card-body {
+        font-size: 9.5pt;
+        line-height: 1.5;
+        color: #3B3935;
+        white-space: pre-wrap;
+        margin-bottom: 10px;
+      }
+
+      .print-card-foot {
+        font-size: 7.5pt;
+        color: #8C857A;
+        border-top: 0.5px solid #E8E2D7;
+        padding-top: 5px;
+        display: flex;
+        justify-content: space-between;
+      }
+
+      .print-empty {
+        text-align: center;
+        font-size: 11pt;
+        color: #6E685F;
+        padding: 30px 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button class="brand" id="brand-home-btn" aria-label="Zur Übersicht">
+        <svg width="28" height="28" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <path d="M18 32C18 24 18 17 18 9" stroke="#2A2927" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M18 22C13 20 9.5 16.5 8 12" stroke="#2A2927" stroke-width="1.3" stroke-linecap="round"/>
+          <path d="M18 17C23 15.5 26.5 12.5 28 8.5" stroke="#2A2927" stroke-width="1.3" stroke-linecap="round"/>
+          <path d="M18 9C15.5 6 16.5 3.5 18 2.5C19.5 3.5 20.5 6 18 9Z" fill="#C5A059" stroke="#A6823D" stroke-width="0.8"/>
+          <path d="M8 12C5 10.5 4.5 7.5 5.5 6C7.5 6.5 9.5 9 8 12Z" fill="#F7F1E3" stroke="#2A2927" stroke-width="1.1"/>
+          <path d="M28 8.5C30.5 7.5 31.5 5 30.5 3.5C28.5 4 26.5 6 28 8.5Z" fill="#C5A059" stroke="#A6823D" stroke-width="0.8"/>
+        </svg>
+        <div>
+          <div class="brand-title">Unser Beziehungsbaum</div>
+          <div class="brand-sub" id="brand-couple-sub">Privat &amp; Offline</div>
+        </div>
+      </button>
+
+      <nav class="nav-tabs" aria-label="Hauptnavigation">
+        <button class="nav-tab active" data-nav="hub">Baum &amp; Themen</button>
+        <button class="nav-tab" data-nav="cards">
+          Unsere Karten <span class="badge-count" id="nav-cards-count">0</span>
+        </button>
+        <button class="nav-tab" data-nav="settings">Datenschutz</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="app-root"></main>
+
+  <footer class="site-footer">
+    <div class="privacy-pill">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="4" y="11" width="16" height="10" rx="2.5" stroke="#6C7864" stroke-width="1.8"/>
+        <path d="M8 11V7.5C8 5.29 9.79 3.5 12 3.5C14.21 3.5 16 5.29 16 7.5V11" stroke="#6C7864" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+      <span>100 % lokal auf deinem Gerät &middot; Keine Cloud &middot; Kein Internet nötig</span>
+    </div>
+  </footer>
+
+  <section id="print-sheet" aria-hidden="true"></section>
+  <div id="modal-root"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'unser_beziehungsbaum_v1';
+
+      const DEFAULT_TOPICS = [
+        {
+          id: 't1-bedienungsanleitung',
+          number: 1,
+          category: 'Fundament',
+          title: 'Bedienungsanleitung für mich',
+          subtitle: 'Persönlichkeit, Energiehaushalt, kleine Alltags-Nervfaktoren & blinde Flecken.',
+          dateImpuls: 'Startet beim ersten Glas mit einer ehrlichen kleinen Liebeserklärung an eine Macke des anderen, die ihr eigentlich charmant findet.',
+          questions: [
+            'Welche Eigenschaft an mir schätzt du im Alltag am meisten – vielleicht sogar eine, die ich selbst gar nicht so wahrnehme?',
+            'Wenn ich nach einem langen, anstrengenden Tag nach Hause komme: Woran merkst du, ob ich gerade Zuhören, eine Lösung, Ablenkung oder einfach Ruhe brauche?',
+            'Was sind ein bis zwei kleine Alltags-Nervfaktoren bei mir, die du oft schluckst, obwohl sie dich insgeheim Energie kosten?',
+            'Wie tanke ich am besten wieder auf – und wie können wir im Alltag besser auf unsere unterschiedlichen Energiehaushalte Rücksicht nehmen?',
+            'Welchen blinden Fleck habe ich vielleicht bei dir, also etwas, das dir wichtig ist, das ich aber schlicht oft nicht auf dem Schirm habe?',
+            'Was sollte in meiner persönlichen „Bedienungsanleitung“ ganz oben auf Seite 1 stehen?'
+          ]
+        },
+        {
+          id: 't2-liebessprachen',
+          number: 2,
+          category: 'Fundament',
+          title: 'Liebessprachen & Texting-Kultur',
+          subtitle: 'Wodurch sich jeder geliebt fühlt und wie wir im Alltag sprechen und schreiben.',
+          dateImpuls: 'Legt die Handys nach dem Vorlesen bewusst weg – außer ihr wollt eine typische Chat-Situation kurz mit Humor nachstellen.',
+          questions: [
+            'Bei welcher kleinen Geste von mir in den letzten Wochen hast du dich besonders geliebt und gesehen gefühlt?',
+            'Wodurch kommt Liebe bei dir am stärksten an: durch Worte, gemeinsame ungeteilte Zeit, kleine Hilfsbereitschaft, Berührung oder durchdachte Gesten?',
+            'Wie zeige ich dir wahrscheinlich am häufigsten meine Liebe – und kommt das bei dir auch genau so an, oder reden wir da manchmal aneinander vorbei?',
+            'Wie tickst du beim Schreiben untertags (WhatsApp, Sprachnachrichten, kurze Antworten): Was wirkt auf dich warm, und wann kommt eine Nachricht kälter an als gemeint?',
+            'Welche Themen sollten wir grundsätzlich nie per Textnachricht klären, sondern immer persönlich oder zumindest per kurzem Anruf?',
+            'Welche eine konkrete kleine Geste oder Kommunikationsgewohnheit würde deinen Alltag mit mir spürbar schöner machen?'
+          ]
+        },
+        {
+          id: 't3-rituale-metime',
+          number: 3,
+          category: 'Fundament',
+          title: 'Verbindungsrituale & Me-Time',
+          subtitle: 'Feste kleine Rituale für Leichtigkeit plus schuldgefühlsfreier Raum für eigene Freunde und Hobbys.',
+          dateImpuls: 'Überlegt euch beim Dessert direkt ein kleines Mikro-Ritual, das ihr schon ab morgen früh oder dieser Woche ausprobiert.',
+          questions: [
+            'Welcher gemeinsame Moment oder welches kleine Ritual bringt zwischen uns fast immer sofort Leichtigkeit und Nähe zurück?',
+            'Welche kleinen täglichen oder wöchentlichen Rituale (z. B. Begrüßung, Sonntagsfrühstück, gemeinsamer Spaziergang) möchtest du fest in unserem Leben verankern?',
+            'Wie viel echte Zeit für dich allein, deine Freunde oder eigene Hobbys brauchst du pro Woche, um dich rundum wohlzufühlen?',
+            'Fällt es dir leicht, dir Me-Time zu nehmen, oder schwingt manchmal ein schlechtes Gewissen mit – und wie kann der andere dir das noch leichter machen?',
+            'Woran merken wir frühzeitig, dass wir im Alltag gerade eher wie gute Mitbewohner funktionieren statt wie ein Liebespaar?',
+            'Wie wollen wir unsere Date-Nights über das Jahr hinweg lebendig halten, ohne dass sie sich nach Pflichttermin anfühlen?'
+          ]
+        },
+        {
+          id: 't4-konflikte-safewords',
+          number: 4,
+          category: 'Streitkultur',
+          title: 'Konflikte, Safe Words & wunde Punkte',
+          subtitle: 'Negativ-Spiralen erkennen, emotionale Trigger benennen, Safe Word & 20-Minuten-Regel.',
+          dateImpuls: 'Über Konflikte spricht man am besten, wenn man gerade entspannt und verliebt beisammensitzt. Einigt euch am Ende auf ein echtes Safe Word mit einem Schmunzeln.',
+          questions: [
+            'Was magst du an der Art, wie wir nach einem Streit oder Missverständnis wieder zueinanderfinden?',
+            'Wie sieht unsere typische Negativ-Spirale aus, wenn es mal knallt – wer geht eher in die Offensive, wer zieht sich eher zurück?',
+            'Welche wunden Punkte oder Trigger (z. B. bestimmte Sätze, Tonfälle oder Situationen) treffen dich besonders tief, weil sie vielleicht sogar eine ältere Geschichte haben?',
+            'Wie soll unser gemeinsames Safe Word lauten, wenn bei einem von uns der Puls zu hoch ist – und wie setzen wir danach eine 20-Minuten-Pause mit festem Zeitpunkt zum Weiterreden um?',
+            'Was hilft dir in einem hitzigen Moment am meisten, um wieder herunterzukommen, und was gießt bei dir garantiert Öl ins Feuer?',
+            'Was macht für dich eine echte, heilsame Entschuldigung und Wiedergutmachung aus?'
+          ]
+        },
+        {
+          id: 't5-stress-krisen',
+          number: 5,
+          category: 'Streitkultur',
+          title: 'Umgang mit Stress & Krisen',
+          subtitle: 'Wie jeder unter starkem Druck tickt und wie wir „Wir gegen das Problem“ bleiben.',
+          dateImpuls: 'Erinnert euch kurz an eine stressige Phase, die ihr schon zusammen gemeistert habt – das stärkt sofort das Team-Gefühl.',
+          questions: [
+            'Wann war ich in einer stressigen oder schweren Phase schon einmal eine richtig gute Stütze für dich?',
+            'Wie verändere ich mich deiner Erfahrung nach, wenn ich unter starkem beruflichem oder privatem Druck stehe – und wie erlebst du dich selbst unter Stress?',
+            'Welche Art von Unterstützung tut dir in einer echten Krise gut (z. B. Struktur & Anpacken, stilles Dasein, Ablenkung, einfach in den Arm genommen werden)?',
+            'Wie können wir uns gegenseitig liebevoll spiegeln, wenn äußerer Stress gerade ungerechtfertigt in unsere Beziehung schwappt?',
+            'Wie bleiben wir bei schwierigen Lebensentscheidungen im Modus „Wir gegen das Problem“ statt „Ich gegen dich“?',
+            'Welche kleine Vereinbarung soll für besonders volle Wochen gelten (z. B. bewusster Kurz-Check-in oder Druck rausnehmen im Haushalt)?'
+          ]
+        },
+        {
+          id: 't6-mental-load',
+          number: 6,
+          category: 'Alltag',
+          title: 'Mental Load & faire Aufgabenteilung',
+          subtitle: 'Nicht nur Haushalt, sondern wer im Kopf an Termine, Vorräte und Geschenke denkt.',
+          dateImpuls: 'Kein Aufrechnen, sondern neugieriges Sichtbarmachen: Schreibt euch am Ende lieber klare „Besitzer“ für Bereiche auf statt vager Vorsätze.',
+          questions: [
+            'Wofür im gemeinsamen Alltag bist du dem anderen eigentlich richtig dankbar, sagst es aber viel zu selten?',
+            'Welche unsichtbaren Denk- und Planungsaufgaben (Termine, Geschenke, Vorräte, Reisen, Bürokratie) liegen gefühlt vor allem in deinem Kopf?',
+            'Bei welchen Aufgaben im Haushalt haben wir unterschiedliche Qualitäts- oder Sauberkeitsstandards – und wo können wir entspannt aufeinander zugehen?',
+            'Welche Aufgaben machst du eigentlich ganz gern oder nebenbei, und welche rauben dir unverhältnismäßig viel Nerven?',
+            'Wie können wir Bereiche so aufteilen, dass einer die komplette Verantwortung trägt (inkl. Daran-Denken), statt dass der andere „helfen“ oder erinnern muss?',
+            'Wie oft wollen wir kurz prüfen, ob sich unsere Aufteilung noch fair anfühlt – besonders wenn sich Jobs oder Lebensphasen ändern?'
+          ]
+        },
+        {
+          id: 't7-finanzen',
+          number: 7,
+          category: 'Alltag',
+          title: 'Finanzen & Geld-Mindset',
+          subtitle: 'Was Geld emotional bedeutet (Sicherheit vs. Freiheit), Kontenmodell und Abstimmungsgrenzen.',
+          dateImpuls: 'Geld ist fast nie nur Mathematik, sondern geprägt von Zuhause. Hört einander erst ohne Bewertung zu, bevor ihr über Zahlen sprecht.',
+          questions: [
+            'Welches gemeinsame Erlebnis oder welche Investition in unser Leben war für dich bisher jeden einzelnen Cent wert?',
+            'Was bedeutet Geld für dich emotional – eher Sicherheit, Freiheit, Anerkennung oder Genuss – und wie wurde in deiner Familie darüber gesprochen?',
+            'Wofür gibst du mit großer Freude Geld aus, und bei welchen Ausgaben schmerzt es dich innerlich?',
+            'Welches Kontenmodell fühlt sich für uns heute (und perspektivisch in der Zukunft) am fairsten an – gerade wenn Gehälter unterschiedlich sind oder mal jemand reduziert?',
+            'Ab welchem Betrag sollten wir uns bei gemeinsamen oder größeren privaten Anschaffungen kurz miteinander abstimmen?',
+            'Welche gemeinsamen finanziellen Meilensteine (z. B. Rücklage, Reisen, Eigentum, Altersvorsorge) möchten wir in den nächsten 3 bis 5 Jahren anpeilen?'
+          ]
+        },
+        {
+          id: 't8-familie-grenzen',
+          number: 8,
+          category: 'Alltag',
+          title: 'Familie, Schwiegereltern & Grenzen',
+          subtitle: 'Feiertage, Besuchshäufigkeit, Umgang mit Einmischung und „Wir als Team zuerst“.',
+          dateImpuls: 'Bleibt wertschätzend gegenüber beiden Herkunftsfamilien – es geht nicht um „gegen die Familie“, sondern um einen liebevollen Schutzraum für euer eigenes Team.',
+          questions: [
+            'Was schätzt du an meiner Familie – oder daran, wie ich mit deiner Familie umgehe?',
+            'Welche Familien-Traditionen aus deiner Kindheit möchtest du unbedingt fortführen, und welche dürfen gern liebevoll enden?',
+            'Wie stellen wir uns Feiertage wie Weihnachten, Ostern oder Geburtstage idealerweise vor, damit es sich für uns beide nach Freude statt nach Verpflichtung anfühlt?',
+            'Wie viel Kontakt und Besuchshäufigkeit mit Eltern und Verwandten fühlt sich für dich gesund und angenehm an?',
+            'Was bedeutet für uns konkret „Wir als Team zuerst“, wenn aus einer Familie ungebetene Ratschläge oder Einmischung kommen?',
+            'Wie sprechen wir es an, wenn jemand sich bei einem Familienbesuch unwohl fühlt – und wer setzt im Zweifel die Grenze gegenüber der eigenen Familie?'
+          ]
+        },
+        {
+          id: 't9-sexleben-begehren',
+          number: 9,
+          category: 'Intimität',
+          title: 'Sexleben & Begehren',
+          subtitle: 'Balance aus Geborgenheit und Spannung, unterschiedliche Lust und ehrliche Wünsche.',
+          dateImpuls: 'Über Intimität außerhalb des Schlafzimmers bei gutem Essen zu sprechen nimmt jeden Druck raus. Wenn ihr mögt, ergänzt das Gespräch später um kleine Yes/Maybe/No-Impulse.',
+          questions: [
+            'Wann findest du mich besonders anziehend – vielleicht in ganz unerwarteten Alltagsmomenten?',
+            'Was bringt dich in Stimmung und lässt Begehren wachsen – und welche „Lustkiller“ aus dem Alltag bremsen dich am stärksten aus?',
+            'Wie gehen wir liebevoll und ohne Kränkung damit um, wenn einer von uns Lust hat und der andere gerade nicht?',
+            'Was tut dir körperlich und emotional besonders gut – sowohl beim Sex selbst als auch bei nicht-sexueller Zärtlichkeit davor und danach?',
+            'Gibt es einen Wunsch, eine Fantasie oder etwas Neues, worüber du neugierig bist, es aber bisher noch nicht ausgesprochen hast?',
+            'Wie halten wir über Jahre hinweg die spannende Balance zwischen tiefer vertrauter Geborgenheit und prickelnder Neugier aufeinander?'
+          ]
+        },
+        {
+          id: 't10-karriere-freizeit',
+          number: 10,
+          category: 'Zukunft',
+          title: 'Karriere, Ambition & Freizeit-Balance',
+          subtitle: 'Wie eine ideale normale Woche in fünf Jahren aussieht und wie wir Job und Leben balancieren.',
+          dateImpuls: 'Malt euch eure ideale normale Woche in fünf Jahren wirklich plastisch aus – von Montagmorgen bis Sonntagabend.',
+          questions: [
+            'Worauf bist du bei meinem beruflichen Weg oder meiner Arbeitsweise besonders stolz?',
+            'Wie sieht eine richtig gute, ganz normale Woche für dich in fünf Jahren aus – Arbeitszeit, Pendeln, Reisen, Abende und Wochenenden?',
+            'Wie wichtig sind dir beruflicher Aufstieg, Einfluss und Einkommen im Vergleich zu freier Zeit, Flexibilität und wenig Stress?',
+            'Wie viel Raum darf Arbeit in unserer gemeinsamen Zeit einnehmen (z. B. Abendarbeit, Erreichbarkeit im Urlaub, Geschäftsreisen)?',
+            'Wie unterstützen wir uns gegenseitig, wenn einer eine ambitionierte Karrierephase oder einen Jobwechsel anstrebt – und wie sorgen wir dafür, dass der andere nicht zu kurz kommt?',
+            'Welche Warnsignale zeigen uns, dass die Balance zwischen Karriere und unserem gemeinsamen Leben gerade kippt?'
+          ]
+        },
+        {
+          id: 't11-wohnort-zuhause',
+          number: 11,
+          category: 'Zukunft',
+          title: 'Wohnort & Zuhause',
+          subtitle: 'Stadt oder Land, Miete oder Eigentum, Nähe zur Familie, Reisen & Must-haves.',
+          dateImpuls: 'Trennt heute spielerisch zwischen „absolutes Must-have“, „schöner Traum“ und „kommt für mich gar nicht infrage“.',
+          questions: [
+            'Was macht für dich an unserem jetzigen Zuhause das Gefühl von „Hier bin ich angekommen“ aus?',
+            'Wenn wir langfristig denken: Zieht es dich eher in die lebendige Stadt, an den grünen Stadtrand oder richtig aufs Land – und was genau magst du daran?',
+            'Wie wichtig ist dir die räumliche Nähe zu Familie und engen Freunden, und könntest du dir irgendwann noch einmal einen größeren Ortswechsel oder ein Auslandsjahr vorstellen?',
+            'Miete mit maximaler Flexibilität oder eigenes Eigentum zum Ankommen und Gestalten: Was löst bei dir das bessere Bauchgefühl aus?',
+            'Welche drei Dinge sind für dich in einem langfristigen Zuhause echte Must-haves (z. B. Licht, Garten/Balkon, eigenes Arbeitszimmer, Ruhe, kurze Wege)?',
+            'Welche Rolle spielen Reisen und Tapetenwechsel für unser Lebensglück im Verhältnis zu einem schönen Zuhause?'
+          ]
+        },
+        {
+          id: 't12-kinder-vision',
+          number: 12,
+          category: 'Zukunft',
+          title: 'Kinder, Erziehung & gemeinsame Vision',
+          subtitle: 'Ob, wann und wie viele Kinder, Rollenverteilung, Ehe und die Werte, die uns ausmachen.',
+          dateImpuls: 'Ein großes, wunderschönes Thema. Stoßt am Ende auf eure gemeinsame Zukunft an – und feiert, wie weit euer Baum schon gewachsen ist.',
+          questions: [
+            'Welche deiner eigenen Stärken und welche meiner Stärken machen uns deiner Meinung nach zu einem großartigen Team fürs Leben?',
+            'Wie steht es um deinen Wunsch nach Kindern – ob, ungefähr wann und wie viele – und was begeistert dich an der Vorstellung, was macht dir vielleicht Respekt?',
+            'Wie stellst du dir mit Kindern ganz konkret die Rollenverteilung bei Elternzeit, Beruf, Betreuung und Alltag vor?',
+            'Welche drei Werte möchtest du später in unserer Familie (und an mögliche Kinder) unbedingt weitergeben?',
+            'Welche Bedeutung haben Themen wie Ehe, gemeinsamer Nachname oder große Lebensmeilensteine für dich?',
+            'Wenn wir in 20 Jahren auf unser gemeinsames Leben zurückblicken: Woran merken wir, dass wir richtig glücklich waren?'
+          ]
+        }
+      ];
+
+      const TREE_LEAVES = [
+        { cx: 112, cy: 148, rot: -48, scale: 1.0 },
+        { cx: 88,  cy: 126, rot: -65, scale: 0.95 },
+        { cx: 108, cy: 102, rot: -32, scale: 1.0 },
+        { cx: 136, cy: 84,  rot: -18, scale: 0.96 },
+        { cx: 162, cy: 62,  rot: -8,  scale: 1.02 },
+        { cx: 194, cy: 64,  rot: 16,  scale: 1.0 },
+        { cx: 222, cy: 86,  rot: 34,  scale: 0.96 },
+        { cx: 244, cy: 112, rot: 54,  scale: 1.0 },
+        { cx: 228, cy: 142, rot: 40,  scale: 0.95 },
+        { cx: 196, cy: 124, rot: 20,  scale: 0.92 },
+        { cx: 152, cy: 116, rot: -22, scale: 0.94 },
+        { cx: 176, cy: 96,  rot: 6,   scale: 0.96 }
+      ];
+
+      let storageUnavailable = false;
+
+      function createDefaultState() {
+        return {
+          version: 1,
+          partnerA: 'Ich',
+          partnerB: 'Partner:in',
+          welcomeDismissed: false,
+          activeTopicId: DEFAULT_TOPICS[0].id,
+          customTopics: [],
+          topicData: {}
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          const parsed = JSON.parse(raw);
+          const def = createDefaultState();
+          return {
+            ...def,
+            ...parsed,
+            customTopics: Array.isArray(parsed.customTopics) ? parsed.customTopics : [],
+            topicData: parsed.topicData && typeof parsed.topicData === 'object' ? parsed.topicData : {}
+          };
+        } catch (err) {
+          storageUnavailable = true;
+          return createDefaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          storageUnavailable = true;
+        }
+      }
+
+      let state = loadState();
+
+      const ui = {
+        view: 'hub',
+        selectedTopicId: null,
+        topicTab: 'prep',
+        activePartner: 'A',
+        readingMode: false,
+        categoryFilter: 'Alle',
+        editingRuleId: null
+      };
+
+      const appRoot = document.getElementById('app-root');
+      const modalRoot = document.getElementById('modal-root');
+      const printSheet = document.getElementById('print-sheet');
+      const toastEl = document.getElementById('toast');
+      const navCardsCount = document.getElementById('nav-cards-count');
+      const brandCoupleSub = document.getElementById('brand-couple-sub');
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('show');
+        }, 2600);
+      }
+
+      function escHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function getAllTopics() {
+        return [...DEFAULT_TOPICS, ...state.customTopics];
+      }
+
+      function getTopicById(id) {
+        return getAllTopics().find(t => t.id === id) || null;
+      }
+
+      function getTopicData(topicId) {
+        if (!state.topicData[topicId]) {
+          state.topicData[topicId] = {
+            prepA: {},
+            prepB: {},
+            summary: '',
+            date: '',
+            completed: false,
+            completedAt: '',
+            rules: []
+          };
+        }
+        const td = state.topicData[topicId];
+        if (!td.prepA) td.prepA = {};
+        if (!td.prepB) td.prepB = {};
+        if (!Array.isArray(td.rules)) td.rules = [];
+        return td;
+      }
+
+      function countAnswered(prepObj, total) {
+        if (!prepObj) return 0;
+        let c = 0;
+        for (let i = 0; i < total; i++) {
+          if (prepObj[i] && String(prepObj[i]).trim().length > 0) c++;
+        }
+        return c;
+      }
+
+      function getAllRules() {
+        const list = [];
+        const topics = getAllTopics();
+        topics.forEach(t => {
+          const td = state.topicData[t.id];
+          if (td && Array.isArray(td.rules) && td.rules.length > 0) {
+            td.rules.forEach(r => {
+              list.push({
+                ...r,
+                topicId: t.id,
+                topicTitle: t.title,
+                topicCategory: t.category || 'Eigenes Thema',
+                date: td.date || td.completedAt || ''
+              });
+            });
+          }
+        });
+        return list;
+      }
+
+      function countCompletedTopics() {
+        return getAllTopics().filter(t => state.topicData[t.id] && state.topicData[t.id].completed).length;
+      }
+
+      function formatDateDE(iso) {
+        if (!iso) return '';
+        const parts = String(iso).split('-');
+        if (parts.length === 3) {
+          return parts[2] + '.' + parts[1] + '.' + parts[0];
+        }
+        return iso;
+      }
+
+      function todayISO() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + day;
+      }
+
+      function updateHeader() {
+        const allRules = getAllRules();
+        navCardsCount.textContent = String(allRules.length);
+
+        const a = (state.partnerA || 'Ich').trim();
+        const b = (state.partnerB || 'Partner:in').trim();
+        if (a !== 'Ich' || b !== 'Partner:in') {
+          brandCoupleSub.textContent = a + ' & ' + b + ' · Offline';
+        } else {
+          brandCoupleSub.textContent = 'Privat & Offline';
+        }
+
+        document.querySelectorAll('.nav-tab').forEach(btn => {
+          const nav = btn.getAttribute('data-nav');
+          const active = (ui.view === 'topic' && nav === 'hub') || ui.view === nav;
+          btn.classList.toggle('active', active);
+        });
+      }
+
+      function renderBotanicalTreeSVG() {
+        const topics = getAllTopics();
+        const leafMarkup = TREE_LEAVES.map((leaf, idx) => {
+          const topic = topics[idx];
+          const done = topic && state.topicData[topic.id] && state.topicData[topic.id].completed;
+          const isCurrent = topic && state.activeTopicId === topic.id;
+          const fill = done ? 'url(#goldLeafGrad)' : '#FAF8F4';
+          const stroke = done ? '#9C7835' : (isCurrent ? '#C5A059' : '#2A2927');
+          const sw = isCurrent && !done ? '1.8' : '1.2';
+          const vein = done ? '#F5E4BC' : '#2A2927';
+          const title = topic ? (topic.title + (done ? ' (Abgeschlossen)' : '')) : '';
+          return `
+            <g class="tree-leaf" data-tree-topic="${topic ? escHtml(topic.id) : ''}" transform="translate(${leaf.cx} ${leaf.cy}) rotate(${leaf.rot}) scale(${leaf.scale})">
+              <title>${escHtml(title)}</title>
+              <path class="tree-leaf-path" d="M0 14 C-10 6 -10 -7 0 -17 C10 -7 10 6 0 14 Z" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>
+              <path d="M0 13 L0 -12" stroke="${vein}" stroke-width="0.75" stroke-linecap="round" opacity="${done ? '0.75' : '0.45'}"/>
+            </g>
+          `;
+        }).join('');
+
+        return `
+          <svg class="tree-svg" viewBox="0 0 340 265" fill="none" role="img" aria-label="Unser Beziehungsbaum">
+            <defs>
+              <linearGradient id="goldLeafGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#E7CA85"/>
+                <stop offset="52%" stop-color="#C5A059"/>
+                <stop offset="100%" stop-color="#9E7934"/>
+              </linearGradient>
+            </defs>
+            <path d="M98 244 Q170 239 242 244" stroke="#D8CFC0" stroke-width="1.2" stroke-linecap="round"/>
+            <path d="M170 242 C169 216 168 192 172 162 C175 138 176 116 176 96" stroke="#2A2927" stroke-width="2.1" stroke-linecap="round"/>
+            <path d="M170 184 C150 172 130 162 112 148" stroke="#2A2927" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M140 166 C118 152 102 140 88 126" stroke="#2A2927" stroke-width="1.2" stroke-linecap="round"/>
+            <path d="M168 154 C144 134 126 118 108 102" stroke="#2A2927" stroke-width="1.35" stroke-linecap="round"/>
+            <path d="M173 136 C164 126 158 121 152 116" stroke="#2A2927" stroke-width="1.15" stroke-linecap="round"/>
+            <path d="M174 124 C158 108 148 96 136 84" stroke="#2A2927" stroke-width="1.25" stroke-linecap="round"/>
+            <path d="M176 100 C170 84 166 73 162 62" stroke="#2A2927" stroke-width="1.2" stroke-linecap="round"/>
+            <path d="M176 102 C184 85 189 74 194 64" stroke="#2A2927" stroke-width="1.2" stroke-linecap="round"/>
+            <path d="M174 132 C192 116 208 100 222 86" stroke="#2A2927" stroke-width="1.3" stroke-linecap="round"/>
+            <path d="M173 152 C198 140 222 126 244 112" stroke="#2A2927" stroke-width="1.35" stroke-linecap="round"/>
+            <path d="M172 174 C194 166 212 156 228 142" stroke="#2A2927" stroke-width="1.4" stroke-linecap="round"/>
+            <path d="M175 144 C184 136 190 130 196 124" stroke="#2A2927" stroke-width="1.1" stroke-linecap="round"/>
+            ${leafMarkup}
+          </svg>
+        `;
+      }
+
+      /* ===================== RENDER HUB ===================== */
+      function renderHub() {
+        const topics = getAllTopics();
+        const completedCount = countCompletedTopics();
+        const totalRules = getAllRules().length;
+        const activeTopic = getTopicById(state.activeTopicId);
+        const categories = ['Alle', 'Fundament', 'Streitkultur', 'Alltag', 'Intimität', 'Zukunft'];
+        if (state.customTopics.length > 0) categories.push('Eigene');
+        categories.push('Abgeschlossen');
+
+        const filteredTopics = topics.filter(t => {
+          const td = state.topicData[t.id];
+          const done = !!(td && td.completed);
+          if (ui.categoryFilter === 'Alle') return true;
+          if (ui.categoryFilter === 'Abgeschlossen') return done;
+          if (ui.categoryFilter === 'Eigene') return !!t.isCustom;
+          return t.category === ui.categoryFilter;
+        });
+
+        const showWelcomeStrip = !state.welcomeDismissed;
+
+        appRoot.innerHTML = `
+          ${storageUnavailable ? `
+            <div class="welcome-strip" style="background: var(--danger-soft); border-color: var(--danger-border);">
+              <div class="welcome-strip-text">
+                <strong>Hinweis zum Browser-Speicher:</strong> Dein Browser blockiert gerade den lokalen Speicher (z. B. im privaten Modus). Nutze bei Bedarf den Backup-Export unter „Datenschutz“.
+              </div>
+            </div>
+          ` : ''}
+
+          <section class="hero-card">
+            <div>
+              <div class="hero-eyebrow">Euer gemeinsames Jahres-Abenteuer</div>
+              <h1 class="hero-title">Ein Thema pro Date – zwölf Blätter für eure Zukunft.</h1>
+              <p class="hero-desc">
+                Wählt frei, worüber ihr als Nächstes sprechen möchtet. Jeder bereitet sich in Ruhe für sich vor, beim Abendessen lest ihr euch eure Gedanken vor – und haltet eure wichtigsten Regeln für euren Baum fest.
+              </p>
+              <div class="hero-stats">
+                <div class="stat-pill">
+                  <span>Goldene Blätter:</span>
+                  <strong>${completedCount} von ${topics.length}</strong>
+                </div>
+                <div class="stat-pill">
+                  <span>Regel-Karten:</span>
+                  <strong>${totalRules}</strong>
+                </div>
+              </div>
+              <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                ${activeTopic ? `<button class="btn btn-gold" id="hero-open-active">Aktuelles Date-Thema öffnen</button>` : ''}
+                <button class="btn btn-outline" id="btn-add-custom-topic">+ Eigenes Thema</button>
+              </div>
+            </div>
+
+            <div class="tree-stage">
+              ${renderBotanicalTreeSVG()}
+              <div class="tree-caption">Tippe auf ein Blatt, um direkt zum Thema zu springen</div>
+            </div>
+          </section>
+
+          ${showWelcomeStrip ? `
+            <section class="welcome-strip">
+              <div class="welcome-strip-text">
+                <strong>Optional eure Vornamen eintragen</strong> (nur lokal auf diesem Gerät):
+              </div>
+              <div class="inline-names">
+                <input class="input-sm" id="quick-name-a" type="text" placeholder="Dein Name" value="${escHtml(state.partnerA === 'Ich' ? '' : state.partnerA)}">
+                <span style="color:var(--muted); font-size:0.85rem;">&amp;</span>
+                <input class="input-sm" id="quick-name-b" type="text" placeholder="Partner:in" value="${escHtml(state.partnerB === 'Partner:in' ? '' : state.partnerB)}">
+                <button class="btn btn-primary btn-sm" id="quick-save-names">Speichern</button>
+                <button class="btn btn-ghost btn-sm" id="quick-dismiss-names">Später</button>
+              </div>
+            </section>
+          ` : ''}
+
+          ${activeTopic ? `
+            <section class="active-banner">
+              <div>
+                <div class="active-banner-label">Aktuelles Date-Thema</div>
+                <div class="active-banner-title">${escHtml(activeTopic.title)}</div>
+                <div class="active-banner-sub">${escHtml(activeTopic.subtitle)}</div>
+              </div>
+              <button class="btn btn-primary" data-open-topic="${escHtml(activeTopic.id)}">Vorbereiten &amp; Vorlesen &rarr;</button>
+            </section>
+          ` : ''}
+
+          <div class="section-bar">
+            <h2 class="section-title">Alle Themen (freie Reihenfolge)</h2>
+            <span style="font-size:0.84rem; color:var(--muted);">Jedes Thema ist jederzeit offen</span>
+          </div>
+
+          <div class="filter-pills" role="tablist" aria-label="Kategorien">
+            ${categories.map(cat => `
+              <button class="filter-pill ${ui.categoryFilter === cat ? 'active' : ''}" data-filter-cat="${escHtml(cat)}">${escHtml(cat)}</button>
+            `).join('')}
+          </div>
+
+          ${filteredTopics.length === 0 ? `
+            <div class="empty-state">
+              <h3>Noch keine Themen in dieser Ansicht</h3>
+              <p>Wähle eine andere Kategorie oder schließe dein erstes Date-Thema ab, um ein goldenes Blatt zu färben.</p>
+              <button class="btn btn-outline" data-filter-cat="Alle">Alle Themen anzeigen</button>
+            </div>
+          ` : `
+            <section class="topics-grid">
+              ${filteredTopics.map((topic, idx) => {
+                const td = state.topicData[topic.id];
+                const done = !!(td && td.completed);
+                const isActive = state.activeTopicId === topic.id;
+                const ansA = td ? countAnswered(td.prepA, topic.questions.length) : 0;
+                const ansB = td ? countAnswered(td.prepB, topic.questions.length) : 0;
+                const rulesCount = td && td.rules ? td.rules.length : 0;
+                const prepSummary = ansA > 0 || ansB > 0
+                  ? (ansA + '/' + topic.questions.length + ' vorbereitet')
+                  : (topic.questions.length + ' Fragen');
+                return `
+                  <article class="topic-card ${done ? 'is-completed' : ''} ${isActive ? 'is-active-date' : ''}" data-open-topic="${escHtml(topic.id)}">
+                    <div>
+                      <div class="topic-card-top">
+                        <span class="cat-tag ${isActive ? 'gold' : ''}">${isActive ? 'Aktuelles Date · ' : ''}${escHtml(topic.category || 'Eigenes Thema')}</span>
+                        <span class="topic-num">
+                          ${done ? `
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-label="Abgeschlossen">
+                              <path d="M12 21C6 16 6 8 12 3C18 8 18 16 12 21Z" fill="#C5A059" stroke="#9C7835" stroke-width="1.3"/>
+                            </svg>
+                          ` : '#' + (topic.number || (idx + 1))}
+                        </span>
+                      </div>
+                      <h3 class="topic-title">${escHtml(topic.title)}</h3>
+                      <p class="topic-sub">${escHtml(topic.subtitle)}</p>
+                    </div>
+                    <div class="topic-card-foot">
+                      <span class="status-dot ${done ? 'done' : ''}">
+                        ${done ? 'Goldenes Blatt ✓' : escHtml(prepSummary)}
+                        ${rulesCount > 0 ? ' · ' + rulesCount + (rulesCount === 1 ? ' Karte' : ' Karten') : ''}
+                      </span>
+                      ${!isActive ? `<button class="card-action-link" data-set-active="${escHtml(topic.id)}">Als nächstes</button>` : `<span style="color:var(--gold-dark); font-weight:600; font-size:0.8rem;">Aktiv</span>`}
+                    </div>
+                  </article>
+                `;
+              }).join('')}
+            </section>
+          `}
+        `;
+
+        const heroOpen = document.getElementById('hero-open-active');
+        if (heroOpen && activeTopic) {
+          heroOpen.addEventListener('click', () => openTopic(activeTopic.id));
+        }
+
+        const addCustomBtn = document.getElementById('btn-add-custom-topic');
+        if (addCustomBtn) {
+          addCustomBtn.addEventListener('click', () => openCustomTopicModal(null));
+        }
+
+        const quickSave = document.getElementById('quick-save-names');
+        if (quickSave) {
+          quickSave.addEventListener('click', () => {
+            const a = document.getElementById('quick-name-a').value.trim();
+            const b = document.getElementById('quick-name-b').value.trim();
+            state.partnerA = a || 'Ich';
+            state.partnerB = b || 'Partner:in';
+            state.welcomeDismissed = true;
+            saveState();
+            updateHeader();
+            render();
+            showToast('Namen lokal gespeichert');
+          });
+        }
+
+        const quickDismiss = document.getElementById('quick-dismiss-names');
+        if (quickDismiss) {
+          quickDismiss.addEventListener('click', () => {
+            state.welcomeDismissed = true;
+            saveState();
+            render();
+          });
+        }
+
+        appRoot.querySelectorAll('[data-tree-topic]').forEach(el => {
+          el.addEventListener('click', () => {
+            const id = el.getAttribute('data-tree-topic');
+            if (id) openTopic(id);
+          });
+        });
+
+        appRoot.querySelectorAll('[data-filter-cat]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            ui.categoryFilter = btn.getAttribute('data-filter-cat');
+            renderHub();
+          });
+        });
+
+        appRoot.querySelectorAll('[data-set-active]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const id = btn.getAttribute('data-set-active');
+            state.activeTopicId = id;
+            saveState();
+            renderHub();
+            showToast('Als aktuelles Date-Thema gesetzt');
+          });
+        });
+
+        appRoot.querySelectorAll('[data-open-topic]').forEach(card => {
+          card.addEventListener('click', () => {
+            openTopic(card.getAttribute('data-open-topic'));
+          });
+        });
+      }
+
+      /* ===================== RENDER TOPIC DETAIL ===================== */
+      function openTopic(topicId, defaultTab) {
+        ui.view = 'topic';
+        ui.selectedTopicId = topicId;
+        ui.topicTab = defaultTab || 'prep';
+        ui.readingMode = false;
+        ui.editingRuleId = null;
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        render();
+      }
+
+      function renderTopicDetail() {
+        const topic = getTopicById(ui.selectedTopicId);
+        if (!topic) {
+          ui.view = 'hub';
+          render();
+          return;
+        }
+        const td = getTopicData(topic.id);
+        const isActive = state.activeTopicId === topic.id;
+        const prepMap = ui.activePartner === 'A' ? td.prepA : td.prepB;
+        const activePartnerName = ui.activePartner === 'A' ? state.partnerA : state.partnerB;
+        const answeredCount = countAnswered(prepMap, topic.questions.length);
+
+        appRoot.innerHTML = `
+          <button class="detail-back" id="btn-back-hub">&larr; Zurück zum Beziehungsbaum</button>
+
+          <section class="detail-header">
+            <div class="detail-header-meta">
+              <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                <span class="cat-tag ${td.completed ? 'gold' : ''}">${escHtml(topic.category || 'Eigenes Thema')}</span>
+                ${td.completed ? `<span class="cat-tag gold">Goldenes Blatt ✓</span>` : ''}
+                ${isActive ? `<span class="cat-tag gold">Aktuelles Date-Thema</span>` : ''}
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                ${!isActive ? `<button class="btn btn-soft btn-sm" id="btn-set-this-active">Als aktuelles Date-Thema wählen</button>` : ''}
+                ${topic.isCustom ? `
+                  <button class="btn btn-outline btn-sm" id="btn-edit-custom">Bearbeiten</button>
+                  <button class="btn btn-danger-outline btn-sm" id="btn-delete-custom">Löschen</button>
+                ` : ''}
+              </div>
+            </div>
+
+            <h1 class="detail-title">${escHtml(topic.title)}</h1>
+            <p class="detail-subtitle">${escHtml(topic.subtitle)}</p>
+
+            ${topic.dateImpuls ? `
+              <div class="date-impuls">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" style="flex-shrink:0; margin-top:2px;" aria-hidden="true">
+                  <path d="M12 21C6.5 16.5 6.5 8.5 12 3C17.5 8.5 17.5 16.5 12 21Z" fill="#C5A059" opacity="0.28" stroke="#A6823D" stroke-width="1.5"/>
+                </svg>
+                <div><strong>Date-Night-Impuls:</strong> ${escHtml(topic.dateImpuls)}</div>
+              </div>
+            ` : ''}
+          </section>
+
+          <div class="subtabs">
+            <div class="subtab-group">
+              <button class="subtab ${ui.topicTab === 'prep' ? 'active' : ''}" data-topic-tab="prep">
+                Meine Vorbereitung (${answeredCount}/${topic.questions.length})
+              </button>
+              <button class="subtab ${ui.topicTab === 'results' ? 'active' : ''}" data-topic-tab="results">
+                Regeln &amp; Ergebnisse (${td.rules.length})
+              </button>
+            </div>
+            <span class="save-indicator" id="save-status">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M5 13L9.5 17.5L19 7.5" stroke="#6C7864" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              Lokal gespeichert
+            </span>
+          </div>
+
+          ${ui.topicTab === 'prep' ? renderPrepTab(topic, td, prepMap, activePartnerName, answeredCount) : renderResultsTab(topic, td)}
+        `;
+
+        document.getElementById('btn-back-hub').addEventListener('click', () => {
+          ui.view = 'hub';
+          render();
+        });
+
+        const setActiveBtn = document.getElementById('btn-set-this-active');
+        if (setActiveBtn) {
+          setActiveBtn.addEventListener('click', () => {
+            state.activeTopicId = topic.id;
+            saveState();
+            renderTopicDetail();
+            showToast('Als aktuelles Date-Thema gesetzt');
+          });
+        }
+
+        const editCustomBtn = document.getElementById('btn-edit-custom');
+        if (editCustomBtn) {
+          editCustomBtn.addEventListener('click', () => openCustomTopicModal(topic));
+        }
+
+        const delCustomBtn = document.getElementById('btn-delete-custom');
+        if (delCustomBtn) {
+          delCustomBtn.addEventListener('click', () => {
+            openConfirmModal({
+              title: 'Eigenes Thema löschen?',
+              body: `Möchtest du das eigene Thema „${topic.title}“ inklusive aller zugehörigen Notizen und Regel-Karten dauerhaft von diesem Gerät löschen?`,
+              confirmLabel: 'Thema löschen',
+              danger: true,
+              onConfirm: () => {
+                state.customTopics = state.customTopics.filter(t => t.id !== topic.id);
+                delete state.topicData[topic.id];
+                if (state.activeTopicId === topic.id) {
+                  state.activeTopicId = DEFAULT_TOPICS[0].id;
+                }
+                saveState();
+                ui.view = 'hub';
+                render();
+                showToast('Eigenes Thema gelöscht');
+              }
+            });
+          });
+        }
+
+        appRoot.querySelectorAll('[data-topic-tab]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            ui.topicTab = btn.getAttribute('data-topic-tab');
+            renderTopicDetail();
+          });
+        });
+
+        if (ui.topicTab === 'prep') {
+          bindPrepEvents(topic, td);
+        } else {
+          bindResultsEvents(topic, td);
+        }
+      }
+
+      function renderPrepTab(topic, td, prepMap, activePartnerName, answeredCount) {
+        return `
+          <div class="prep-toolbar">
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <span style="font-size:0.82rem; color:var(--muted);">Bereich:</span>
+              <div class="partner-switcher" role="group" aria-label="Bereich wechseln">
+                <button class="partner-pill ${ui.activePartner === 'A' ? 'active' : ''}" data-partner="A">${escHtml(state.partnerA)}</button>
+                <button class="partner-pill ${ui.activePartner === 'B' ? 'active' : ''}" data-partner="B">${escHtml(state.partnerB)}</button>
+              </div>
+            </div>
+
+            <div class="prep-toolbar-right">
+              <button class="btn ${ui.readingMode ? 'btn-gold' : 'btn-outline'} btn-sm" id="btn-toggle-reading">
+                ${ui.readingMode ? 'Zurück zum Bearbeiten' : 'Vorlese-Modus fürs Dinner'}
+              </button>
+            </div>
+          </div>
+
+          ${ui.readingMode ? `
+            <section class="reading-sheet">
+              <div class="reading-sheet-intro">
+                <h3>${escHtml(topic.title)}</h3>
+                <p>Vorlese-Ansicht für <strong>${escHtml(activePartnerName)}</strong> &middot; Handy entspannt auf den Tisch legen und vorlesen</p>
+              </div>
+              ${topic.questions.map((q, idx) => {
+                const ans = prepMap[idx] ? String(prepMap[idx]).trim() : '';
+                return `
+                  <div class="reading-item">
+                    <div class="reading-q">${idx + 1}. ${escHtml(q)}</div>
+                    ${ans
+                      ? `<div class="reading-a">${escHtml(ans)}</div>`
+                      : `<div class="reading-empty">Noch keine Notiz eingetragen</div>`
+                    }
+                  </div>
+                `;
+              }).join('')}
+            </section>
+          ` : `
+            <div class="question-list">
+              ${topic.questions.map((q, idx) => {
+                const val = prepMap[idx] || '';
+                const isFirst = idx === 0;
+                return `
+                  <div class="question-card ${isFirst ? 'appreciation' : ''}">
+                    <div class="q-meta">
+                      <span class="q-num ${isFirst ? 'gold' : ''}">
+                        ${isFirst ? 'Frage 1 · Warmer Einstieg & Wertschätzung' : 'Frage ' + (idx + 1)}
+                      </span>
+                    </div>
+                    <label class="q-text" for="prep-q-${idx}" style="display:block;">${escHtml(q)}</label>
+                    <textarea
+                      id="prep-q-${idx}"
+                      class="textarea"
+                      data-prep-idx="${idx}"
+                      placeholder="Deine Gedanken in Ruhe für dich aufschreiben (bleibt nur auf diesem Gerät)..."
+                    >${escHtml(val)}</textarea>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+
+          <div class="prep-danger-zone">
+            <div class="prep-danger-text">
+              <strong>Datenschutz nach dem Dinner:</strong> Du kannst deine Vorbereitung für dieses Thema jederzeit rückstandslos von diesem Gerät löschen. Eure gemeinsamen Regeln &amp; Ergebnisse bleiben dabei erhalten.
+            </div>
+            <button class="btn btn-danger-outline btn-sm" id="btn-clear-topic-prep" ${answeredCount === 0 ? 'disabled style="opacity:0.5; cursor:not-allowed;"' : ''}>
+              Vorbereitung für dieses Thema löschen
+            </button>
+          </div>
+        `;
+      }
+
+      function bindPrepEvents(topic, td) {
+        appRoot.querySelectorAll('[data-partner]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            ui.activePartner = btn.getAttribute('data-partner');
+            renderTopicDetail();
+          });
+        });
+
+        const toggleRead = document.getElementById('btn-toggle-reading');
+        if (toggleRead) {
+          toggleRead.addEventListener('click', () => {
+            ui.readingMode = !ui.readingMode;
+            renderTopicDetail();
+          });
+        }
+
+        const saveEl = document.getElementById('save-status');
+        appRoot.querySelectorAll('[data-prep-idx]').forEach(area => {
+          area.addEventListener('input', () => {
+            const idx = Number(area.getAttribute('data-prep-idx'));
+            const prepMap = ui.activePartner === 'A' ? td.prepA : td.prepB;
+            prepMap[idx] = area.value;
+            saveState();
+            if (saveEl) {
+              saveEl.textContent = '✓ Lokal gespeichert';
+            }
+            const prepTabBtn = appRoot.querySelector('[data-topic-tab="prep"]');
+            const cnt = countAnswered(prepMap, topic.questions.length);
+            if (prepTabBtn) {
+              prepTabBtn.textContent = `Meine Vorbereitung (${cnt}/${topic.questions.length})`;
+            }
+            const clearBtn = document.getElementById('btn-clear-topic-prep');
+            if (clearBtn) {
+              clearBtn.disabled = cnt === 0;
+              clearBtn.style.opacity = cnt === 0 ? '0.5' : '1';
+              clearBtn.style.cursor = cnt === 0 ? 'not-allowed' : 'pointer';
+            }
+          });
+        });
+
+        const clearBtn = document.getElementById('btn-clear-topic-prep');
+        if (clearBtn) {
+          clearBtn.addEventListener('click', () => {
+            const partnerName = ui.activePartner === 'A' ? state.partnerA : state.partnerB;
+            openConfirmModal({
+              title: 'Vorbereitung für dieses Thema löschen?',
+              body: `Alle vorbereiteten Antworten von „${partnerName}“ im Thema „${topic.title}“ werden sofort von diesem Gerät gelöscht. Eure gemeinsamen Regeln & Ergebnisse bleiben unberührt.`,
+              confirmLabel: 'Vorbereitung löschen',
+              danger: true,
+              onConfirm: () => {
+                if (ui.activePartner === 'A') td.prepA = {};
+                else td.prepB = {};
+                saveState();
+                renderTopicDetail();
+                showToast('Vorbereitung gelöscht');
+              }
+            });
+          });
+        }
+      }
+
+      function renderResultsTab(topic, td) {
+        const editingRule = ui.editingRuleId
+          ? td.rules.find(r => r.id === ui.editingRuleId)
+          : null;
+
+        return `
+          <section class="panel-card">
+            <h3>Gemeinsame Session-Zusammenfassung</h3>
+            <p class="panel-sub">Haltet nach dem Dinner kurz fest, was euch besonders bewegt oder überrascht hat.</p>
+
+            <div class="field-row" style="max-width:220px;">
+              <label class="field-label" for="session-date">Datum eures Dates (optional)</label>
+              <input class="input" id="session-date" type="date" value="${escHtml(td.date || '')}">
+            </div>
+
+            <div class="field-row" style="margin-bottom:0;">
+              <label class="field-label" for="session-summary">Wichtigste Erkenntnisse des Abends</label>
+              <textarea class="textarea" id="session-summary" style="min-height:120px;" placeholder="Was nehmen wir aus diesem Abend mit? Worauf wollen wir achten?">${escHtml(td.summary || '')}</textarea>
+            </div>
+          </section>
+
+          <section class="panel-card">
+            <h3>Regel- &amp; Commitment-Karten</h3>
+            <p class="panel-sub">
+              Jede Vereinbarung, die ihr hier speichert, landet automatisch in eurer druckfertigen Karten-Sammlung für das Jahresende (z. B. „Unser Safe Word“, „20-Minuten-Regel“, „Sonntags-Ritual“).
+            </p>
+
+            <div class="rule-form">
+              <div class="field-row">
+                <label class="field-label" for="rule-title-input">${editingRule ? 'Karte bearbeiten · Titel' : 'Titel der Regel oder Vereinbarung'}</label>
+                <input class="input" id="rule-title-input" type="text" placeholder="z. B. Unser Safe Word, 20-Minuten-Regel, Date-Night-Versprechen" value="${escHtml(editingRule ? editingRule.title : '')}">
+              </div>
+              <div class="field-row">
+                <label class="field-label" for="rule-body-input">Beschreibung / Unser Commitment</label>
+                <textarea class="textarea" id="rule-body-input" style="min-height:82px;" placeholder="Kurz und klar formulieren, worauf ihr euch geeinigt habt...">${escHtml(editingRule ? editingRule.body : '')}</textarea>
+              </div>
+              <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <button class="btn btn-primary btn-sm" id="btn-save-rule">${editingRule ? 'Änderungen speichern' : '+ Regel-Karte hinzufügen'}</button>
+                ${editingRule ? `<button class="btn btn-outline btn-sm" id="btn-cancel-edit-rule">Abbrechen</button>` : ''}
+              </div>
+            </div>
+
+            ${td.rules.length === 0 ? `
+              <p style="font-size:0.88rem; color:var(--muted-light); font-style:italic;">Noch keine Regel-Karten für dieses Thema eingetragen.</p>
+            ` : `
+              <div class="rules-list">
+                ${td.rules.map(rule => `
+                  <div class="rule-item">
+                    <div>
+                      <div class="rule-item-title">${escHtml(rule.title)}</div>
+                      <div class="rule-item-body">${escHtml(rule.body)}</div>
+                    </div>
+                    <div class="rule-item-actions">
+                      <button class="btn btn-outline btn-sm" data-edit-rule="${escHtml(rule.id)}">Bearbeiten</button>
+                      <button class="btn btn-danger-outline btn-sm" data-del-rule="${escHtml(rule.id)}">Löschen</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </section>
+
+          <section class="complete-box">
+            <div>
+              <h3 style="font-size:1.22rem; margin-bottom:4px;">
+                ${td.completed ? 'Dieses Blatt strahlt bereits in Gold' : 'Bereit für euer goldenes Blatt?'}
+              </h3>
+              <p style="font-size:0.9rem; color:var(--muted);">
+                ${td.completed
+                  ? 'Abgeschlossen' + (td.completedAt ? ' am ' + formatDateDE(td.completedAt) : '') + '. Ihr könnt jetzt auch ein Blatt auf eurem gerahmten Bild mit Goldstift ausmalen.'
+                  : 'Schließt das Thema ab, um ein Blatt auf eurem Beziehungsbaum golden zu färben – und wählt danach frei euer nächstes Thema.'}
+              </p>
+            </div>
+            <button class="btn ${td.completed ? 'btn-outline' : 'btn-gold'}" id="btn-toggle-complete">
+              ${td.completed ? 'Als offen markieren' : 'Thema abschließen & goldenes Blatt färben'}
+            </button>
+          </section>
+        `;
+      }
+
+      function bindResultsEvents(topic, td) {
+        const dateEl = document.getElementById('session-date');
+        const summaryEl = document.getElementById('session-summary');
+        const saveEl = document.getElementById('save-status');
+
+        if (dateEl) {
+          dateEl.addEventListener('change', () => {
+            td.date = dateEl.value;
+            saveState();
+            if (saveEl) saveEl.textContent = '✓ Lokal gespeichert';
+          });
+        }
+
+        if (summaryEl) {
+          summaryEl.addEventListener('input', () => {
+            td.summary = summaryEl.value;
+            saveState();
+            if (saveEl) saveEl.textContent = '✓ Lokal gespeichert';
+          });
+        }
+
+        const saveRuleBtn = document.getElementById('btn-save-rule');
+        if (saveRuleBtn) {
+          saveRuleBtn.addEventListener('click', () => {
+            const title = document.getElementById('rule-title-input').value.trim();
+            const body = document.getElementById('rule-body-input').value.trim();
+            if (!title) {
+              showToast('Bitte gib einen Titel für die Karte ein');
+              return;
+            }
+            if (ui.editingRuleId) {
+              const target = td.rules.find(r => r.id === ui.editingRuleId);
+              if (target) {
+                target.title = title;
+                target.body = body;
+              }
+              ui.editingRuleId = null;
+              showToast('Regel-Karte aktualisiert');
+            } else {
+              td.rules.push({
+                id: 'r_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+                title,
+                body
+              });
+              showToast('Regel-Karte gespeichert');
+            }
+            saveState();
+            updateHeader();
+            renderTopicDetail();
+          });
+        }
+
+        const cancelEditBtn = document.getElementById('btn-cancel-edit-rule');
+        if (cancelEditBtn) {
+          cancelEditBtn.addEventListener('click', () => {
+            ui.editingRuleId = null;
+            renderTopicDetail();
+          });
+        }
+
+        appRoot.querySelectorAll('[data-edit-rule]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            ui.editingRuleId = btn.getAttribute('data-edit-rule');
+            renderTopicDetail();
+          });
+        });
+
+        appRoot.querySelectorAll('[data-del-rule]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-del-rule');
+            td.rules = td.rules.filter(r => r.id !== id);
+            if (ui.editingRuleId === id) ui.editingRuleId = null;
+            saveState();
+            updateHeader();
+            renderTopicDetail();
+            showToast('Regel-Karte entfernt');
+          });
+        });
+
+        const completeBtn = document.getElementById('btn-toggle-complete');
+        if (completeBtn) {
+          completeBtn.addEventListener('click', () => {
+            td.completed = !td.completed;
+            if (td.completed) {
+              td.completedAt = td.date || todayISO();
+              if (!td.date) td.date = td.completedAt;
+              saveState();
+              renderTopicDetail();
+              openCelebrationModal(topic);
+            } else {
+              td.completedAt = '';
+              saveState();
+              renderTopicDetail();
+              showToast('Thema wieder geöffnet');
+            }
+          });
+        }
+      }
+
+      /* ===================== RENDER CARDS VIEW ===================== */
+      function renderCardsView() {
+        const allRules = getAllRules();
+
+        appRoot.innerHTML = `
+          <section class="cards-header">
+            <div>
+              <div class="hero-eyebrow" style="margin-bottom:8px;">Euer Beziehungs-Handbuch</div>
+              <h1 style="font-size:1.75rem; margin-bottom:6px;">Unsere Regel- &amp; Commitment-Karten</h1>
+              <p style="color:var(--muted); font-size:0.93rem; max-width:54ch;">
+                Alle gemeinsamen Vereinbarungen aus euren Dates auf einen Blick – am Ende des Jahres oder jederzeit sauber als Karten auf weißem Papier druckbar.
+              </p>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button class="btn btn-gold" id="btn-print-cards" ${allRules.length === 0 ? 'disabled style="opacity:0.5; cursor:not-allowed;"' : ''}>
+                Als PDF / Karten drucken
+              </button>
+            </div>
+          </section>
+
+          ${allRules.length === 0 ? `
+            <div class="empty-state">
+              <h3>Noch keine Regel-Karten gesammelt</h3>
+              <p>
+                Öffnet ein Thema, besprecht eure Fragen beim Abendessen und speichert eure wichtigsten Ergebnisse unter „Regeln &amp; Ergebnisse“. Jede Karte erscheint automatisch hier.
+              </p>
+              <button class="btn btn-primary" id="btn-go-hub-from-cards">Zu den Themen</button>
+            </div>
+          ` : `
+            <section class="cards-grid">
+              ${allRules.map(rule => `
+                <article class="commitment-card">
+                  <div>
+                    <div class="commitment-card-top">
+                      <span class="commitment-topic">${escHtml(rule.topicTitle)}</span>
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M12 21C6.5 16.5 6.5 8.5 12 3C17.5 8.5 17.5 16.5 12 21Z" fill="#C5A059" opacity="0.35" stroke="#A6823D" stroke-width="1.3"/>
+                      </svg>
+                    </div>
+                    <h3 class="commitment-title">${escHtml(rule.title)}</h3>
+                    <p class="commitment-text">${escHtml(rule.body || '')}</p>
+                  </div>
+                  <div class="commitment-foot">
+                    <span>${rule.date ? formatDateDE(rule.date) : escHtml(rule.topicCategory)}</span>
+                    <button class="card-action-link" data-jump-topic-results="${escHtml(rule.topicId)}">Im Thema bearbeiten</button>
+                  </div>
+                </article>
+              `).join('')}
+            </section>
+          `}
+        `;
+
+        const printBtn = document.getElementById('btn-print-cards');
+        if (printBtn) {
+          printBtn.addEventListener('click', () => {
+            populatePrintSheet();
+            window.print();
+          });
+        }
+
+        const goHub = document.getElementById('btn-go-hub-from-cards');
+        if (goHub) {
+          goHub.addEventListener('click', () => {
+            ui.view = 'hub';
+            render();
+          });
+        }
+
+        appRoot.querySelectorAll('[data-jump-topic-results]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            openTopic(btn.getAttribute('data-jump-topic-results'), 'results');
+          });
+        });
+      }
+
+      function populatePrintSheet() {
+        const allRules = getAllRules();
+        const year = new Date().getFullYear();
+        const names = (state.partnerA !== 'Ich' || state.partnerB !== 'Partner:in')
+          ? `${state.partnerA} & ${state.partnerB} · `
+          : '';
+
+        if (allRules.length === 0) {
+          printSheet.innerHTML = `
+            <div class="print-header">
+              <h1>Unser Beziehungsbaum</h1>
+              <p>${escHtml(names)}Regel- &amp; Commitment-Karten · ${year}</p>
+            </div>
+            <div class="print-empty">Noch keine Regel- oder Commitment-Karten eingetragen.</div>
+          `;
+          return;
+        }
+
+        printSheet.innerHTML = `
+          <div class="print-header">
+            <h1>Unser Beziehungsbaum</h1>
+            <p>${escHtml(names)}Unsere Regel- &amp; Commitment-Karten &middot; ${year}</p>
+          </div>
+          <div class="print-grid">
+            ${allRules.map(rule => `
+              <div class="print-card">
+                <div class="print-card-inner"></div>
+                <div>
+                  <div class="print-card-head">
+                    <span class="print-card-topic">${escHtml(rule.topicTitle)}</span>
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
+                      <path d="M12 21C6.5 16.5 6.5 8.5 12 3C17.5 8.5 17.5 16.5 12 21Z" fill="#E7CA85" stroke="#9E7934" stroke-width="1.3"/>
+                    </svg>
+                  </div>
+                  <div class="print-card-title">${escHtml(rule.title)}</div>
+                  <div class="print-card-body">${escHtml(rule.body || '')}</div>
+                </div>
+                <div class="print-card-foot">
+                  <span>Unser Beziehungsbaum</span>
+                  <span>${rule.date ? formatDateDE(rule.date) : escHtml(rule.topicCategory)}</span>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      /* ===================== RENDER SETTINGS & PRIVACY ===================== */
+      function renderSettingsView() {
+        appRoot.innerHTML = `
+          <div style="margin-bottom:20px;">
+            <h1 style="font-size:1.75rem; margin-bottom:6px;">Datenschutz &amp; Lokale Daten</h1>
+            <p style="color:var(--muted); font-size:0.94rem;">Volle Kontrolle über eure Einträge – komplett offline, ohne Konto und ohne Server.</p>
+          </div>
+
+          <div class="settings-grid">
+            <section class="privacy-assurance">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" style="flex-shrink:0; margin-top:2px;" aria-hidden="true">
+                <rect x="4" y="11" width="16" height="10" rx="2.5" stroke="#46543F" stroke-width="1.8"/>
+                <path d="M8 11V7.5C8 5.29 9.79 3.5 12 3.5C14.21 3.5 16 5.29 16 7.5V11" stroke="#46543F" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+              <div>
+                <h3>100 % privat auf deinem eigenen Gerät</h3>
+                <p>
+                  Diese HTML-Datei stellt keinerlei Verbindung ins Internet her – sie funktioniert sogar im Flugmodus. Alle Antworten, Namen und Regel-Karten liegen ausschließlich lokal im Browser-Speicher (<code>localStorage</code>) dieses Geräts. Niemand sonst kann sie einsehen.
+                </p>
+              </div>
+            </section>
+
+            <section class="panel-card">
+              <h3>Eure Namen (optional)</h3>
+              <p class="panel-sub">Wird nur lokal angezeigt, z. B. im Vorlese-Modus und auf euren druckbaren Karten.</p>
+              <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:14px; margin-bottom:16px;">
+                <div>
+                  <label class="field-label" for="set-name-a">Bereich 1 (z. B. dein Name)</label>
+                  <input class="input" id="set-name-a" type="text" value="${escHtml(state.partnerA)}">
+                </div>
+                <div>
+                  <label class="field-label" for="set-name-b">Bereich 2 (z. B. Partner:in)</label>
+                  <input class="input" id="set-name-b" type="text" value="${escHtml(state.partnerB)}">
+                </div>
+              </div>
+              <button class="btn btn-primary btn-sm" id="btn-save-settings-names">Namen speichern</button>
+            </section>
+
+            <section class="panel-card">
+              <h3>Lokales Backup (Export &amp; Import)</h3>
+              <p class="panel-sub">
+                Falls ihr das Handy wechselt oder den Browser-Cache leert, könnt ihr eure Daten jederzeit als kleine Datei lokal sichern und wieder einspielen – ganz ohne Cloud.
+              </p>
+              <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+                <button class="btn btn-outline btn-sm" id="btn-export-backup">Lokales Backup herunterladen (.json)</button>
+                <label class="btn btn-outline btn-sm" for="input-import-backup" style="cursor:pointer;">
+                  Backup einspielen (.json)
+                </label>
+                <input id="input-import-backup" type="file" accept=".json,application/json" style="display:none;">
+              </div>
+            </section>
+
+            <section class="danger-card">
+              <h3>Alle lokalen Daten komplett löschen</h3>
+              <p>
+                Löscht sämtliche vorbereiteten Antworten, Zusammenfassungen, Regel-Karten, eigenen Themen und Namen unwiderruflich aus dem lokalen Speicher dieses Browsers und setzt die App in den Ausgangszustand zurück.
+              </p>
+              <button class="btn btn-danger btn-sm" id="btn-wipe-all-data">Alle lokalen Daten komplett löschen</button>
+            </section>
+          </div>
+        `;
+
+        document.getElementById('btn-save-settings-names').addEventListener('click', () => {
+          const a = document.getElementById('set-name-a').value.trim();
+          const b = document.getElementById('set-name-b').value.trim();
+          state.partnerA = a || 'Ich';
+          state.partnerB = b || 'Partner:in';
+          state.welcomeDismissed = true;
+          saveState();
+          updateHeader();
+          showToast('Namen lokal gespeichert');
+        });
+
+        document.getElementById('btn-export-backup').addEventListener('click', () => {
+          try {
+            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'unser-beziehungsbaum-backup-' + todayISO() + '.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            showToast('Lokales Backup heruntergeladen');
+          } catch (err) {
+            showToast('Backup konnte nicht erstellt werden');
+          }
+        });
+
+        document.getElementById('input-import-backup').addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(String(reader.result));
+              if (!parsed || typeof parsed !== 'object' || !parsed.topicData) {
+                throw new Error('Ungültiges Format');
+              }
+              openConfirmModal({
+                title: 'Backup einspielen?',
+                body: 'Die Daten aus der gewählten Backup-Datei ersetzen den aktuellen Stand in diesem Browser.',
+                confirmLabel: 'Backup laden',
+                danger: false,
+                onConfirm: () => {
+                  const def = createDefaultState();
+                  state = {
+                    ...def,
+                    ...parsed,
+                    customTopics: Array.isArray(parsed.customTopics) ? parsed.customTopics : [],
+                    topicData: parsed.topicData && typeof parsed.topicData === 'object' ? parsed.topicData : {}
+                  };
+                  saveState();
+                  render();
+                  showToast('Backup erfolgreich eingespielt');
+                }
+              });
+            } catch (err) {
+              showToast('Datei konnte nicht gelesen werden');
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+
+        document.getElementById('btn-wipe-all-data').addEventListener('click', () => {
+          openConfirmModal({
+            title: 'Wirklich alle lokalen Daten löschen?',
+            body: 'Damit werden alle deine vorbereiteten Antworten, Zusammenfassungen, Regel-Karten und eigenen Themen vollständig von diesem Gerät gelöscht. Dies kann nicht rückgängig gemacht werden (außer du hast ein Backup gespeichert).',
+            confirmLabel: 'Ja, alles löschen',
+            danger: true,
+            onConfirm: () => {
+              try {
+                window.localStorage.removeItem(STORAGE_KEY);
+              } catch (err) {
+                // ignore
+              }
+              state = createDefaultState();
+              ui.view = 'hub';
+              ui.selectedTopicId = null;
+              ui.categoryFilter = 'Alle';
+              render();
+              showToast('Alle lokalen Daten wurden gelöscht');
+            }
+          });
+        });
+      }
+
+      /* ===================== MODALS ===================== */
+      function closeModal() {
+        modalRoot.innerHTML = '';
+      }
+
+      function openConfirmModal({ title, body, confirmLabel, danger, onConfirm }) {
+        modalRoot.innerHTML = `
+          <div class="modal-backdrop" id="modal-backdrop">
+            <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-title-el">
+              <div class="modal-head">
+                <h2 class="modal-title" id="modal-title-el">${escHtml(title)}</h2>
+              </div>
+              <div class="modal-body">${escHtml(body)}</div>
+              <div class="modal-actions">
+                <button class="btn btn-outline btn-sm" id="modal-cancel">Abbrechen</button>
+                <button class="btn ${danger ? 'btn-danger' : 'btn-primary'} btn-sm" id="modal-confirm">${escHtml(confirmLabel || 'Bestätigen')}</button>
+              </div>
+            </div>
+          </div>
+        `;
+        document.getElementById('modal-cancel').addEventListener('click', closeModal);
+        document.getElementById('modal-backdrop').addEventListener('click', (e) => {
+          if (e.target.id === 'modal-backdrop') closeModal();
+        });
+        document.getElementById('modal-confirm').addEventListener('click', () => {
+          closeModal();
+          if (onConfirm) onConfirm();
+        });
+      }
+
+      function openCelebrationModal(completedTopic) {
+        const remaining = getAllTopics().filter(t => !(state.topicData[t.id] && state.topicData[t.id].completed));
+        const completedCount = countCompletedTopics();
+        const total = getAllTopics().length;
+
+        modalRoot.innerHTML = `
+          <div class="modal-backdrop" id="modal-backdrop">
+            <div class="modal-box" role="dialog" aria-modal="true">
+              <div style="text-align:center; padding-bottom:10px;">
+                <svg width="44" height="44" viewBox="0 0 36 36" fill="none" style="margin-bottom:8px;">
+                  <path d="M18 32C9 25 9 11 18 4C27 11 27 25 18 32Z" fill="#C5A059" stroke="#9C7835" stroke-width="1.4"/>
+                  <path d="M18 29V9" stroke="#F7E8C4" stroke-width="1.1" stroke-linecap="round"/>
+                </svg>
+                <h2 class="modal-title" style="margin-bottom:6px;">Ein neues goldenes Blatt!</h2>
+                <p style="color:var(--muted); font-size:0.93rem;">
+                  Ihr habt <strong>„${escHtml(completedTopic.title)}“</strong> abgeschlossen (${completedCount} von ${total} Blättern). Jetzt dürft ihr ein Blatt auf eurem Bild golden ausmalen.
+                </p>
+              </div>
+
+              ${remaining.length > 0 ? `
+                <div style="margin:16px 0 18px;">
+                  <label class="field-label" for="next-topic-select">Welches Thema möchtet ihr als Nächstes frei wählen?</label>
+                  <select class="input" id="next-topic-select">
+                    ${remaining.map(t => `<option value="${escHtml(t.id)}">${escHtml(t.title)} (${escHtml(t.category || 'Eigenes Thema')})</option>`).join('')}
+                  </select>
+                </div>
+                <div class="modal-actions">
+                  <button class="btn btn-outline btn-sm" id="modal-close-cel">Später entscheiden</button>
+                  <button class="btn btn-gold btn-sm" id="modal-pick-next">Als nächstes Date-Thema setzen</button>
+                </div>
+              ` : `
+                <div class="modal-body" style="text-align:center; margin-top:10px;">
+                  Alle Blätter eures Baums sind golden! Schaut euch eure gesammelten Regel- &amp; Commitment-Karten an und druckt sie aus.
+                </div>
+                <div class="modal-actions" style="justify-content:center;">
+                  <button class="btn btn-gold btn-sm" id="modal-go-cards">Zu unseren Karten</button>
+                </div>
+              `}
+            </div>
+          </div>
+        `;
+
+        document.getElementById('modal-backdrop').addEventListener('click', (e) => {
+          if (e.target.id === 'modal-backdrop') closeModal();
+        });
+
+        const closeBtn = document.getElementById('modal-close-cel');
+        if (closeBtn) closeBtn.addEventListener('click', closeModal);
+
+        const pickBtn = document.getElementById('modal-pick-next');
+        if (pickBtn) {
+          pickBtn.addEventListener('click', () => {
+            const nextId = document.getElementById('next-topic-select').value;
+            state.activeTopicId = nextId;
+            saveState();
+            closeModal();
+            ui.view = 'hub';
+            render();
+            showToast('Nächstes Date-Thema ausgewählt');
+          });
+        }
+
+        const goCards = document.getElementById('modal-go-cards');
+        if (goCards) {
+          goCards.addEventListener('click', () => {
+            closeModal();
+            ui.view = 'cards';
+            render();
+          });
+        }
+      }
+
+      function openCustomTopicModal(existingTopic) {
+        const isEdit = !!existingTopic;
+        let questions = isEdit && existingTopic.questions.length > 0
+          ? [...existingTopic.questions]
+          : ['', '', ''];
+
+        function renderModalBody() {
+          modalRoot.innerHTML = `
+            <div class="modal-backdrop" id="modal-backdrop">
+              <div class="modal-box" role="dialog" aria-modal="true">
+                <div class="modal-head">
+                  <h2 class="modal-title">${isEdit ? 'Eigenes Thema bearbeiten' : 'Eigenes Thema hinzufügen'}</h2>
+                  <button class="btn btn-ghost btn-sm" id="modal-x" aria-label="Schließen">&times;</button>
+                </div>
+
+                <div class="field-row">
+                  <label class="field-label" for="ct-title">Titel des Themas</label>
+                  <input class="input" id="ct-title" type="text" placeholder="z. B. Unsere Träume & Abenteuer, Freundeskreis, Hochzeit..." value="${escHtml(isEdit ? existingTopic.title : '')}">
+                </div>
+
+                <div class="field-row">
+                  <label class="field-label" for="ct-sub">Kurze Beschreibung</label>
+                  <input class="input" id="ct-sub" type="text" placeholder="Worum geht es bei diesem Date-Abend?" value="${escHtml(isEdit ? existingTopic.subtitle : '')}">
+                </div>
+
+                <div class="field-row">
+                  <label class="field-label" for="ct-impuls">Date-Night-Impuls (optional)</label>
+                  <input class="input" id="ct-impuls" type="text" placeholder="z. B. Ein kleiner Tipp für eine schöne Stimmung..." value="${escHtml(isEdit ? (existingTopic.dateImpuls || '') : '')}">
+                </div>
+
+                <div class="field-row">
+                  <label class="field-label">Eure Fragen</label>
+                  <div id="ct-questions-wrap">
+                    ${questions.map((q, i) => `
+                      <div class="custom-q-row">
+                        <input class="input ct-q-input" data-q-idx="${i}" type="text" placeholder="Frage ${i + 1}" value="${escHtml(q)}">
+                        ${questions.length > 1 ? `<button class="btn btn-ghost btn-sm" data-rm-q="${i}" aria-label="Frage entfernen">&times;</button>` : ''}
+                      </div>
+                    `).join('')}
+                  </div>
+                  <button class="btn btn-outline btn-sm" id="ct-add-q" style="margin-top:6px;">+ Weitere Frage</button>
+                </div>
+
+                <div class="modal-actions">
+                  <button class="btn btn-outline btn-sm" id="ct-cancel">Abbrechen</button>
+                  <button class="btn btn-gold btn-sm" id="ct-save">${isEdit ? 'Änderungen speichern' : 'Thema hinzufügen'}</button>
+                </div>
+              </div>
+            </div>
+          `;
+
+          const syncInputs = () => {
+            modalRoot.querySelectorAll('.ct-q-input').forEach(inp => {
+              const i = Number(inp.getAttribute('data-q-idx'));
+              questions[i] = inp.value;
+            });
+          };
+
+          document.getElementById('modal-x').addEventListener('click', closeModal);
+          document.getElementById('ct-cancel').addEventListener('click', closeModal);
+          document.getElementById('modal-backdrop').addEventListener('click', (e) => {
+            if (e.target.id === 'modal-backdrop') closeModal();
+          });
+
+          document.getElementById('ct-add-q').addEventListener('click', () => {
+            syncInputs();
+            const titleVal = document.getElementById('ct-title').value;
+            const subVal = document.getElementById('ct-sub').value;
+            const impulsVal = document.getElementById('ct-impuls').value;
+            questions.push('');
+            renderModalBody();
+            document.getElementById('ct-title').value = titleVal;
+            document.getElementById('ct-sub').value = subVal;
+            document.getElementById('ct-impuls').value = impulsVal;
+          });
+
+          modalRoot.querySelectorAll('[data-rm-q]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              syncInputs();
+              const titleVal = document.getElementById('ct-title').value;
+              const subVal = document.getElementById('ct-sub').value;
+              const impulsVal = document.getElementById('ct-impuls').value;
+              const idx = Number(btn.getAttribute('data-rm-q'));
+              questions.splice(idx, 1);
+              renderModalBody();
+              document.getElementById('ct-title').value = titleVal;
+              document.getElementById('ct-sub').value = subVal;
+              document.getElementById('ct-impuls').value = impulsVal;
+            });
+          });
+
+          document.getElementById('ct-save').addEventListener('click', () => {
+            syncInputs();
+            const title = document.getElementById('ct-title').value.trim();
+            const subtitle = document.getElementById('ct-sub').value.trim();
+            const dateImpuls = document.getElementById('ct-impuls').value.trim();
+            const cleanedQuestions = questions.map(q => q.trim()).filter(Boolean);
+
+            if (!title) {
+              showToast('Bitte gib einen Titel für euer Thema ein');
+              return;
+            }
+            if (cleanedQuestions.length === 0) {
+              showToast('Bitte füge mindestens eine Frage hinzu');
+              return;
+            }
+
+            if (isEdit) {
+              const target = state.customTopics.find(t => t.id === existingTopic.id);
+              if (target) {
+                target.title = title;
+                target.subtitle = subtitle || 'Unser eigenes Date-Thema.';
+                target.dateImpuls = dateImpuls;
+                target.questions = cleanedQuestions;
+              }
+              saveState();
+              closeModal();
+              render();
+              showToast('Eigenes Thema aktualisiert');
+            } else {
+              const newTopic = {
+                id: 'custom_' + Date.now(),
+                number: getAllTopics().length + 1,
+                category: 'Eigenes Thema',
+                isCustom: true,
+                title,
+                subtitle: subtitle || 'Unser eigenes Date-Thema.',
+                dateImpuls,
+                questions: cleanedQuestions
+              };
+              state.customTopics.push(newTopic);
+              saveState();
+              closeModal();
+              render();
+              showToast('Eigenes Thema hinzugefügt');
+            }
+          });
+        }
+
+        renderModalBody();
+      }
+
+      /* ===================== MAIN RENDER & NAV ===================== */
+      function render() {
+        updateHeader();
+        if (ui.view === 'hub') renderHub();
+        else if (ui.view === 'topic') renderTopicDetail();
+        else if (ui.view === 'cards') renderCardsView();
+        else if (ui.view === 'settings') renderSettingsView();
+        populatePrintSheet();
+      }
+
+      document.getElementById('brand-home-btn').addEventListener('click', () => {
+        ui.view = 'hub';
+        render();
+      });
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          ui.view = btn.getAttribute('data-nav');
+          window.scrollTo({ top: 0, behavior: 'instant' });
+          render();
+        });
+      });
+
+      window.addEventListener('beforeprint', populatePrintSheet);
+
+      render();
+    })();
+  </script>
+</body>
+</html>
